@@ -60,3 +60,4 @@ docker compose down
 - **ЛР № 4:** [`notebooks/build_mart.ipynb`](notebooks/build_mart.ipynb), [`docs/mart.md`](docs/mart.md) — проектирование и сборка аналитической витрины `movies.parquet` в слое `mart` SeaweedFS.
 - **ЛР № 5:** [`notebooks/calculate_metrics.ipynb`](notebooks/calculate_metrics.ipynb), [`docs/metrics.md`](docs/metrics.md) — расчёт SQL-метрик на витрине `movies.parquet`, оконная функция и подготовка выборок в памяти DuckDB для визуального анализа.
 - **ЛР № 6:** [`docs/lineage.md`](docs/lineage.md) — документирование аналитического контура (data lineage), трассировка метрики до слоя `raw` и анализ влияния изменений.
+- **ЛР № 7:** [`notebooks/calculate_metrics.ipynb`](notebooks/calculate_metrics.ipynb), [`docs/visual_analysis.md`](docs/visual_analysis.md), `reports/figures/` — исследовательский анализ, четыре визуализации Matplotlib и визуальный аналитический отчёт.
