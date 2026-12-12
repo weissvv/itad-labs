@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: staging
+    description: Фильмы периода 1980–2019 гг., прошедшие четыре критических правила качества ЛР № 3, с двумя предупреждающими флагами.
+    columns:
+      - name: name
+        data_tests: [not_null]
+      - name: year
+        data_tests: [not_null]
+      - name: genre
+        data_tests: [not_null]
+      - name: score
+        data_tests: [not_null]
+      - name: votes
+        data_tests: [not_null]
+      - name: runtime
+        data_tests: [not_null]
+  - name: quarantine
+    description: Одна строка на каждую запись с критическим нарушением качества и полным перечнем сработавших правил.
+  - name: movies
+    description: Широкая аналитическая витрина (13 полей) без соединений JOIN; одна строка соответствует одному фильму 1980–2019 гг.
+    columns:
+      - name: movie_title
+        data_tests: [not_null]
+      - name: release_year
+        data_tests: [not_null]
+      - name: release_decade
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['1980-1989', '1990-1999', '2000-2009', '2010-2019']
+  - name: overall_metrics
+    description: Итоговые показатели по всей выборке за 1980–2019 гг.
+  - name: genre_metrics
+    description: Метрики и оконная доля фильмов percent_of_films по основным жанрам.
+    columns:
+      - name: genre
+        data_tests: [not_null, unique]
+  - name: segment_metrics
+    description: Уточняющие метрики в разрезе десятилетия выпуска и основного жанра.
+  - name: decade_totals
+    description: Сводные метрики по четырём полным десятилетиям выпуска (1980–2019).
+    columns:
+      - name: release_decade
+        data_tests: [not_null, unique]
+  - name: distribution_values
+    description: Индивидуальные оценки IMDb и коэффициенты кассовой отдачи для распределений ЛР № 7.
