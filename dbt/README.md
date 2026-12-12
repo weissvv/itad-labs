@@ -1,27 +1,23 @@
 # dbt и DuckDB
 
-dbt - CLI-инструмент проекта, а не постоянно работающий Docker-сервис. Он использует DuckDB только во время
-выполнения SQL и сохраняет результат моделей как внешние Parquet-файлы в SeaweedFS:
+dbt использует DuckDB (`:memory:`) во время выполнения SQL и материализует результаты моделей как внешние Parquet-файлы в SeaweedFS:
 
 ```text
-raw в SeaweedFS → DuckDB + dbt → staging в SeaweedFS → DuckDB + dbt → mart в SeaweedFS.
+raw в SeaweedFS → DuckDB + dbt → staging / quarantine → mart (movies) → метрики анализа.
 ```
 
-В ЛР № 2 dbt не запускает модели и не создаёт staging или mart. Начиная со следующих работ, внешний формат и место
-материализации задаются общими настройками dbt-проекта:
+Внешний формат и путь сохранения задаются в [`dbt_project.yml`](dbt_project.yml) и макросе [`external_location`](macros/external_location.sql):
 
-- `models/staging/*` → `s3://staging/<model>.parquet`.
-- `models/marts/*` → `s3://mart/<model>.parquet`.
+- `models/staging/*` (`staging`, `quarantine`) → `s3://staging/movie_industry/source_ingested_on=<дата>/<model>.parquet`;
+- `models/marts/*` (`movies`) и `models/metrics/*` → `s3://mart/movie_industry/source_ingested_on=<дата>/<model>.parquet`.
 
-SeaweedFS в режиме `weed mini` создаёт бакеты `raw`, `staging` и `mart` при старте инфраструктуры. dbt записывает объекты
-в существующий бакет, но не создаёт его сам.
+Профиль подключения находится в [`profiles.yml`](profiles.yml) и читает `S3_ENDPOINT`, `S3_ACCESS_KEY` и `S3_SECRET_KEY` из переменных окружения. На хосте используется `localhost:8333`, а внутри контейнеров Airflow — `seaweedfs:8333` (запуск оркестрируется DAG `build_movie_industry`).
 
-Когда начнётся работа с dbt, скопируйте `profiles.yml.example` в `profiles.yml` и выполните:
+Основные команды для локального запуска и генерации документации:
 
 ```bash
 uv run --env-file .env dbt debug --project-dir dbt --profiles-dir dbt
-uv run --env-file .env dbt build --project-dir dbt --profiles-dir dbt
+uv run --env-file .env dbt build --project-dir dbt --profiles-dir dbt --vars '{"source_ingested_on": "2026-10-24", "study_year_min": 1980, "study_year_max": 2019}'
+uv run --env-file .env dbt docs generate --project-dir dbt --profiles-dir dbt --vars '{"source_ingested_on": "2026-10-24", "study_year_min": 1980, "study_year_max": 2019}'
+uv run --env-file .env dbt docs serve --project-dir dbt --profiles-dir dbt --port 8081
 ```
-
-На хосте SeaweedFS доступен как `localhost:8333`. В будущих DAG'ах dbt будет запускаться внутри контейнера Airflow,
-поэтому Compose передаёт ему `S3_ENDPOINT=seaweedfs:8333` и монтирует каталог `dbt/`.
