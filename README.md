@@ -28,15 +28,15 @@ SeaweedFS работает в одном контейнере в режиме `w
 
 ## Команды
 
-Команды ниже работают одинаково в PowerShell, macOS и Linux. Для `dbt` предварительно скопируйте
-`dbt/profiles.yml.example` в `dbt/profiles.yml`.
+Команды ниже работают одинаково в PowerShell, macOS и Linux. Профиль подключения уже хранится в `dbt/profiles.yml` и читает параметры S3 из переменных окружения (`.env`).
 
 ```bash
 uv run ruff check .
 
 docker compose up --build -d
 uv run --env-file .env dbt debug --project-dir dbt --profiles-dir dbt
-uv run --env-file .env dbt build --project-dir dbt --profiles-dir dbt
+uv run --env-file .env dbt build --project-dir dbt --profiles-dir dbt --vars '{"source_ingested_on": "2026-10-24", "study_year_min": 1980, "study_year_max": 2019}'
+uv run --env-file .env dbt docs generate --project-dir dbt --profiles-dir dbt --vars '{"source_ingested_on": "2026-10-24", "study_year_min": 1980, "study_year_max": 2019}'
 uv run --env-file .env python scripts/read_raw.py --path "s3://raw/movie_industry/ingested_on=2026-10-24/movies.csv"
 docker compose down
 ```
@@ -61,3 +61,4 @@ docker compose down
 - **ЛР № 5:** [`notebooks/calculate_metrics.ipynb`](notebooks/calculate_metrics.ipynb), [`docs/metrics.md`](docs/metrics.md) — расчёт SQL-метрик на витрине `movies.parquet`, оконная функция и подготовка выборок в памяти DuckDB для визуального анализа.
 - **ЛР № 6:** [`docs/lineage.md`](docs/lineage.md) — документирование аналитического контура (data lineage), трассировка метрики до слоя `raw` и анализ влияния изменений.
 - **ЛР № 7:** [`notebooks/calculate_metrics.ipynb`](notebooks/calculate_metrics.ipynb), [`docs/visual_analysis.md`](docs/visual_analysis.md), `reports/figures/` — исследовательский анализ, четыре визуализации Matplotlib и визуальный аналитический отчёт.
+- **ЛР № 8:** [`dbt/`](dbt/dbt_project.yml), [`airflow/dags/build_movie_industry.py`](airflow/dags/build_movie_industry.py), [`docs/final_report.md`](docs/final_report.md) — перенос `staging`, витрины `movies` и метрик в dbt с тестами, оркестрация в Airflow через `ExternalTaskSensor` и итоговый отчёт по проекту.

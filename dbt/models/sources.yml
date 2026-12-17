@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Неизменяемый снимок каталога кинофильмов Movie Industry за одну логическую дату загрузки.
+    tables:
+      - name: movie_industry
+        identifier: movie_industry
+        tags: [raw]
+        description: Исходный CSV-файл movies.csv (7 668 строк, 15 полей) из репозитория danielgrijalva/movie-stats.
+        config:
+          meta:
+            external_location: read_csv_auto('s3://raw/movie_industry/ingested_on={{ var("source_ingested_on") }}/*.csv', header = true, hive_partitioning = false)
